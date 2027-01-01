@@ -38,4 +38,4 @@ tools/package.sh    # the plug-in, in dist/
 
 GPL-3.0 or later ([what it's made of](THIRD_PARTY_NOTICES.md)).
 
-Not affiliated with Microsoft; Xbox is its trademark. / Sem vínculo com a Microsoft; Xbox é marca dela.
+Not affiliated with Microsoft; Xbox is its trademark. / Sem vínculo com a Microsoft; Xbox é marca dela. [Terms and privacy](https://open-xtreme-360.github.io/open-xtreme360/legal/) / [Termos e privacidade](https://open-xtreme-360.github.io/open-xtreme360/legal/)
