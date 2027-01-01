@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Builds the plug-in as it's published, into dist/: its driver, the licenses and plugin.json, which lists them.
 set -euo pipefail
 cd "$(dirname "$0")/.."

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Origin: https://github.com/Jacckii/Xbox360-Series-Controllers-Native (GPL-3.0)
 // After the one of Jacckii's Xbox360-Series-Controllers-Native (GPL-3.0). A function's first four instructions give way to a
 // jump, and run from a trampoline when the original is called.
 #include "driver.h"

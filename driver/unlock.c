@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Origin: https://github.com/InvoxiPlayGames/UsbdSecPatch (MIT)
 // Lets wired controllers that speak the Xbox 360's protocol work without the authentication only the originals pass.
 // The two places it changes are those of InvoxiPlayGames' UsbdSecPatch (MIT), for kernel 17559:
 // - UsbdIsDeviceAuthenticated always says yes;

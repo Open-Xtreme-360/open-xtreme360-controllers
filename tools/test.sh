@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Builds the portable part for this PC and runs its tests.
 set -euo pipefail
 cd "$(dirname "$0")/.."

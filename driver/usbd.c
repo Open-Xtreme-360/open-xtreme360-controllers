@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Origin: https://github.com/EinTim23/hiddriver360 (GPL-3.0)
+// Origin: https://github.com/Jacckii/Xbox360-Series-Controllers-Native (GPL-3.0)
 // The driver's place among the console's USB drivers. The addresses and rules are for kernel 17559, from Jacckii's
 // Xbox360-Series-Controllers-Native and EinTim23's hiddriver360 (GPL-3.0).
 #include "driver.h"

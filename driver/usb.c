@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Origin: https://github.com/EinTim23/hiddriver360 (GPL-3.0)
+// Origin: https://github.com/Jacckii/Xbox360-Series-Controllers-Native (GPL-3.0)
 // The order of Usbd's calls is that of EinTim23's hiddriver360 and Jacckii's Xbox360-Series-Controllers-Native (GPL-3.0).
 #include "usb.h"
 

@@ -1,4 +1,6 @@
-// Made by tools/database.py from SDL_GameControllerDB, which is under the Zlib license. Don't edit it.
+// SPDX-License-Identifier: Zlib
+// Origin: https://github.com/mdqinc/SDL_GameControllerDB (Zlib)
+// Made by tools/database.py. Don't edit it.
 enum { KNOWN_COUNT = 728, WAYS_COUNT = 296, USUAL_WAY = 190, XBOX_WAY = 27 };
 static const uint8_t WAYS[WAYS_COUNT][PAD_OUTPUTS][2] = {
 	{ { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 1, 2 }, { 1, 5 }, { 0, 0 }, { 0, 0 }, { 1, 6 }, { 1, 7 }, { 0, 0 }, { 1, 0 }, { 1, 1 }, { 1, 3 }, { 1, 4 }, { 1, 8 }, { 1, 9 }, { 3, 0 }, { 4, 1 }, { 0, 0 }, { 0, 0 } },

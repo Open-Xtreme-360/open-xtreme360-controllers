@@ -67,7 +67,8 @@ def main():
     for model, mapping in OURS.items():
         models[model] = way(mapping)
     ways = sorted({*models.values(), way(XBOX)})
-    print("// Made by tools/database.py from SDL_GameControllerDB, which is under the Zlib license. Don't edit it.")
+    print("// SPDX-License-Identifier: Zlib\n// Origin: https://github.com/mdqinc/SDL_GameControllerDB (Zlib)")
+    print("// Made by tools/database.py. Don't edit it.")
     print(f"enum {{ KNOWN_COUNT = {len(models)}, WAYS_COUNT = {len(ways)}, USUAL_WAY = {ways.index(usual)}, XBOX_WAY = {ways.index(way(XBOX))} }};")
     print("static const uint8_t WAYS[WAYS_COUNT][PAD_OUTPUTS][2] = {")
     for one in ways:

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Origin: https://github.com/EinTim23/hiddriver360 (GPL-3.0)
+// Origin: https://github.com/Jacckii/Xbox360-Series-Controllers-Native (GPL-3.0)
 // Shows the controllers to games: XAM, the console's own software, is told of each, and the three functions that read one,
 // describe it and make it rumble are answered here for ours.
 //
