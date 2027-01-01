@@ -19,7 +19,7 @@ enum {
 };
 
 // Raise it with any change below.
-#define DRIVER_VERSION 1u
+#define DRIVER_VERSION 2u
 
 enum {
 	PADS = 4,
@@ -54,6 +54,7 @@ typedef struct {
 	volatile uint32_t unlocked; // controllers in Xbox 360 mode are let in
 	volatile uint32_t parked;   // devices no driver took
 	volatile uint32_t offers;   // times those were offered again
+	volatile uint32_t restarts; // devices another driver had turned down, and that were started again
 	volatile uint32_t quiet;    // mapper: the pads to keep from every game and screen while it reads them, a bit each
 	volatile uint32_t profile_changes; // one more once the profiles below are others
 	volatile uint32_t profile_count;

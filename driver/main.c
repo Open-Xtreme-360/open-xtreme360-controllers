@@ -93,6 +93,8 @@ static uint32_t start(HANDLE module)
 	}
 	driver_link.unlocked = unlock_on();
 	// What was plugged in before this was loaded.
+	if (driver_link.unlocked)
+		usbd_restart_refused();
 	usbd_offer_again();
 	return 0;
 }

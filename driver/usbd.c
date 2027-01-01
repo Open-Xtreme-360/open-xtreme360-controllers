@@ -9,6 +9,8 @@ enum {
 	ORDINAL_EXECUTABLE_MODULE = 403, // a variable
 	ORDINAL_RESET_UNRECOGNIZED = 890,
 	PARKED_COUNT = 20,
+	REFUSED_MAX = 8,
+	ADDING_AT = 48, NODES_AT = 64, ROOT_AT = 72, // in a USB controller of the console's
 	EVENT_AT = 0x1C, // in the context of the call that offers again
 	TITLE_SETTLED_SECONDS = 8,
 	OFFER_LIMIT_SECONDS = 10,
@@ -19,6 +21,9 @@ enum {
 #define USBD_DPC ((const volatile uint8_t *)0x801721D0)
 #define PARKED ((const volatile uint32_t *)0x801A7FA0) // a device and a mask each
 #define RESET_UNRECOGNIZED_AT 0x800D9BB8u
+#define CONTROLLER_COUNT 4 // the console's, each with its own tree of devices
+#define CONTROLLERS ((const uint8_t *const volatile *)0x801A8230)
+#define ROOT_OF ((const uint32_t *)0x800D8730) // the function that reads the table above
 #define INTERFACE_DESCRIPTOR ((const uint32_t *)0x800D8500)
 
 typedef struct Entry {
@@ -39,18 +44,19 @@ typedef struct Dpc {
 	void *context, *one, *two;
 } Dpc;
 
-_Static_assert(offsetof(UsbTransfer, buffer) == 20 && offsetof(UsbControl, request_type) == 32 && sizeof(UsbControl) == 40, "as Usbd reads them");
+_Static_assert(offsetof(UsbTransfer, buffer) == 20 && offsetof(UsbControl, request_type) == 32 && sizeof(UsbControl) == 40 && sizeof(UsbNode) == 16, "as Usbd reads them");
 
 Usbd usbd;
 static void (*initialize_dpc)(Dpc *dpc, void (*routine)(Dpc *, void *, void *, void *), void *context);
 static uint32_t (*insert_dpc)(Dpc *dpc, void *one, void *two);
 static Entry entry;
 static volatile bool linked;
-static Dpc link_dpc, unlink_dpc, give_back_dpc, send_dpc, offer_dpc;
+static Dpc link_dpc, unlink_dpc, give_back_dpc, send_dpc, offer_dpc, restart_dpc;
 static void (*reset_unrecognized)(void *context);
 static const volatile HANDLE *executable_module;
 static uint8_t offer_context[0x1000] __attribute__((aligned(16)));
 static bool offering, offer_wanted;
+static volatile bool restart_wanted;
 
 static uint32_t match(const uint8_t *interface, const uint8_t *device, Entry *self)
 {
@@ -92,6 +98,41 @@ static void offer_again(Dpc *dpc, void *context, void *one, void *two)
 {
 	(void)dpc, (void)context, (void)one, (void)two;
 	reset_unrecognized(offer_context);
+}
+
+static bool is_parked(const UsbNode *nodes, const UsbNode *node)
+{
+	for (int i = 0; i < PARKED_COUNT; i++) {
+		if (PARKED[i * 2] == (uint32_t)&nodes[node->parent])
+			return PARKED[i * 2 + 1] >> 24 >> (node->port >> 2 & 7) & 1;
+	}
+	return false;
+}
+
+// As if each had been plugged in again. Usbd doesn't list these among those it can offer again.
+static void restart_refused(Dpc *dpc, void *context, void *one, void *two)
+{
+	(void)dpc, (void)context, (void)one, (void)two;
+	bool adding = false;
+	for (int i = 0; i < CONTROLLER_COUNT; i++) {
+		const uint8_t *const controller = CONTROLLERS[i];
+		if (!controller)
+			continue;
+		if (*(const uint32_t *)(controller + ADDING_AT)) {
+			adding = true;
+			continue;
+		}
+		const UsbNode *const nodes = *(const UsbNode *const *)(controller + NODES_AT), *const root = *(const UsbNode *const *)(controller + ROOT_AT);
+		const UsbNode *found[REFUSED_MAX];
+		const uint32_t count = nodes && root ? usb_refused(nodes, root, found, REFUSED_MAX) : 0;
+		for (uint32_t j = 0; j < count; j++) {
+			if (is_parked(nodes, found[j]))
+				continue;
+			driver_link.restarts++;
+			usbd.reset((void *)found[j], 1);
+		}
+	}
+	restart_wanted = adding;
 }
 
 static void prepare(Dpc *dpc, void (*routine)(Dpc *, void *, void *, void *))
@@ -152,11 +193,18 @@ bool usbd_open(void)
 	prepare(&give_back_dpc, give_back);
 	prepare(&send_dpc, send_waiting);
 	prepare(&offer_dpc, offer_again);
+	prepare(&restart_dpc, restart_refused);
 	(void)insert_dpc(&link_dpc, NULL, NULL);
 	return wait_until_linked_is(true);
 }
 
 void usbd_offer_again(void) { offer_wanted = true; }
+
+void usbd_restart_refused(void)
+{
+	if (ROOT_OF[0] == 0x3D60801B && ROOT_OF[2] == 0x396B8230 && ROOT_OF[4] == 0x806B0048)
+		restart_wanted = insert_dpc(&restart_dpc, NULL, NULL);
+}
 
 void usbd_tick(void)
 {
@@ -167,6 +215,9 @@ void usbd_tick(void)
 	for (int i = 0; i < PARKED_COUNT; i++)
 		parked += PARKED[i * 2] != 0;
 	driver_link.parked = parked;
+	// Something else was being added the last time.
+	if (restart_wanted)
+		(void)insert_dpc(&restart_dpc, NULL, NULL);
 
 	if (offering) {
 		if (*done) {
@@ -204,6 +255,7 @@ void usbd_tick(void)
 
 bool usbd_close(void)
 {
+	restart_wanted = false;
 	// What it's doing needs offer_context.
 	for (int i = 0; i < OFFER_LIMIT_SECONDS && offering; i++) {
 		sleep_ms(1000);

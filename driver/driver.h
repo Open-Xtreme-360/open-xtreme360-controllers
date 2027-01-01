@@ -29,6 +29,7 @@ void detour_remove(Detour *detour);
 bool usbd_open(void);
 void usbd_send_waiting(void);
 void usbd_offer_again(void); // soon, what no driver took
+void usbd_restart_refused(void); // what one turned down
 void usbd_tick(void);        // once a second
 // The driver must stay loaded if this fails.
 bool usbd_close(void);

@@ -64,5 +64,18 @@ typedef struct {
 } PadSeen;
 extern PadSeen pads_seen[PADS];
 
+// One of the console's USB tree, whose places in its list say how they're linked.
+typedef struct {
+	uint32_t data, driver;
+	uint8_t port; // the top bit when it's leaving, then its port in bits 2 to 4
+	uint8_t unused[2];
+	uint8_t kind; // in the low bits: a device, or one of a device's interfaces
+	uint8_t unused_too;
+	uint8_t parent, child, next; // NO_NODE if there's none
+} UsbNode;
+enum { NO_NODE = 0xFF };
+// Those a driver recognized but turned down, such as controllers that failed the console's authentication. No more than max.
+uint32_t usb_refused(const UsbNode *nodes, const UsbNode *root, const UsbNode **found, uint32_t max);
+
 // The running game, for the profiles that are for one alone.
 extern volatile uint32_t usb_title;

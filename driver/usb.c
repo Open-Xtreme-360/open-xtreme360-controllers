@@ -442,3 +442,29 @@ void usb_give_back(void)
 			usbd.reset(pads[i].node, 1);
 	}
 }
+
+uint32_t usb_refused(const UsbNode *nodes, const UsbNode *root, const UsbNode **found, uint32_t max)
+{
+	enum { KIND = 7, DEVICE = 2, SEVERAL_INTERFACES = 3, LEAVING = 0x80, STEPS_MAX = 512 };
+	uint32_t count = 0;
+	const UsbNode *node = root;
+	bool back = false; // from its children
+	for (int steps = 0; steps < STEPS_MAX && count < max; steps++) {
+		const uint8_t kind = node->kind & KIND;
+		const bool refused = kind == SEVERAL_INTERFACES ? node->child == NO_NODE : kind == DEVICE && !node->driver;
+		if (!back && node != root && refused && !(node->port & LEAVING))
+			found[count++] = node;
+		if (!back && node->child != NO_NODE) {
+			node = &nodes[node->child];
+			continue;
+		}
+		if (node == root)
+			break;
+		back = node->next == NO_NODE;
+		const uint8_t then = back ? node->parent : node->next;
+		if (then == NO_NODE)
+			break;
+		node = &nodes[then];
+	}
+	return count;
+}

@@ -313,8 +313,31 @@ Usbd usbd = { // extern "C" by usb.h
 	.reset = [](void *node, uint32_t) { of(node).resets++; },
 };
 
+void test_refused()
+{
+	// A root with a hub, a taken device, one turned down, one with two interfaces and one that has lost its own.
+	const UsbNode nodes[] = {
+		{ 0, 0, 0, {}, 4, 0, NO_NODE, 1, NO_NODE },
+		{ 0, 1, 0, {}, 4, 0, 0, 2, 5 },
+		{ 0, 1, 0, {}, 2, 0, 1, NO_NODE, 3 },
+		{ 0, 0, 4, {}, 2, 0, 1, NO_NODE, 4 },
+		{ 0, 0, 0x88, {}, 2, 0, 1, NO_NODE, NO_NODE },
+		{ 0, 0, 4, {}, 3, 0, 0, 6, 8 },
+		{ 0, 1, 4, {}, 5, 0, 5, NO_NODE, 7 },
+		{ 0, 0, 4, {}, 5, 0, 5, NO_NODE, NO_NODE },
+		{ 0, 0, 8, {}, 3, 0, 0, NO_NODE, NO_NODE },
+	};
+	const UsbNode *found[4] = {};
+	CHECK(usb_refused(nodes, nodes, found, 4) == 2 && found[0] == &nodes[3] && found[1] == &nodes[8]);
+	CHECK(usb_refused(nodes, nodes, found, 1) == 1);
+	// One that goes round in circles ends too.
+	const UsbNode circle[] = { { 0, 0, 0, {}, 4, 0, NO_NODE, 1, NO_NODE }, { 0, 1, 0, {}, 2, 0, 0, NO_NODE, 1 } };
+	CHECK(usb_refused(circle, circle, found, 4) == 0);
+}
+
 int main()
 {
+	test_refused();
 	for (const bool at_once : { false, true }) {
 		close_at_once = at_once;
 		test_generic();
