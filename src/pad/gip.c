@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// As Microsoft's "GIP" specification (MS-GIPUSB), Linux's xpad and Jacckii's Xbox360-Series-Controllers-Native describe it.
+// As the public "GIP" specification (MS-GIPUSB), Linux's xpad and Jacckii's Xbox360-Series-Controllers-Native describe it.
 #include "pad/gip.h"
 
 enum {

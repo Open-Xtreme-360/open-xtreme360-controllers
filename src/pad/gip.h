@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// What Xbox One and Series controllers say over a cable, in Microsoft's Game Input Protocol. C, as the driver is.
+// What Xbox One and Series controllers say over a cable, in the Game Input Protocol. C, as the driver is.
 #pragma once
 #include "pad/hid.h"
 
