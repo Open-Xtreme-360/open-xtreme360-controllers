@@ -6,7 +6,7 @@ VERSION=$(sed -n 's/^project(xtreme360-controllers VERSION \([0-9.]*\) .*/\1/p' 
 tools/build.sh
 rm -rf dist
 mkdir dist
-cp build-xbox/controllers.xex dist/
+cp build-xbox/controllers.xex assets/{cover,background}.png dist/
 {
 	cat THIRD_PARTY_NOTICES.md
 	for license in "Xtreme360 Controllers:LICENSE" "xsdk:third_party/xsdk/LICENSE"; do
