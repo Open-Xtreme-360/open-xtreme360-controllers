@@ -1,13 +1,13 @@
 # Xtreme360 Controllers
 
 Generic USB, PlayStation, Switch Pro and Xbox One or Series controllers on an Xbox 360, on a cable. A plug-in for
-[Xtreme360](https://github.com/msntsroot/xtreme360).
+[Xtreme360](https://github.com/Open-Xtreme-360/open-xtreme360).
 
 Controles USB genéricos, de PlayStation, Switch Pro e Xbox One ou Series no Xbox 360, no cabo. Um plug-in do
-[Xtreme360](https://github.com/msntsroot/xtreme360/blob/main/README.pt-BR.md).
+[Xtreme360](https://github.com/Open-Xtreme-360/open-xtreme360/blob/main/README.pt-BR.md).
 
-**In development: no real controller has been tested with it yet.** / **Em desenvolvimento: ainda não foi testado com
-nenhum controle real.**
+**In development: of these, only a GameSir in Xbox 360 mode was tested.** / **Em desenvolvimento: destes, só um GameSir em
+modo Xbox 360 foi testado.**
 
 | Controller | Buttons | Rumble |
 |---|---|---|
@@ -15,15 +15,17 @@ nenhum controle real.**
 | DualShock 4, DualSense | yes | yes |
 | DualShock 3, Switch Pro | yes | no |
 | Generic USB (HID) | 700 known models, a guess for the rest | no |
+| Others in Xbox 360 mode, such as GameSir | yes | yes |
 
-Those in Xbox 360 mode don't need it: the launcher already lets them in. Bluetooth doesn't work, as the console has none.
+Bluetooth doesn't work, as the console has none. Plug-ins come turned off: turn this one on in the Plug-ins tab, which takes
+a controller that already works. / Os plug-ins vêm desligados: ligue este na aba Plug-ins, usando um controle que já funcione.
 
 ## How it works
 
 | | |
 |---|---|
 | `driver/usb.c` | Talks to the controllers; tested on a PC against a simulated USB |
-| `driver/usbd.c`, `xinput.c`, `detour.c` | Its place in the console's kernel, 17559 only |
+| `driver/usbd.c`, `xinput.c`, `detour.c`, `unlock.c` | Its place in the console's kernel, 17559 only |
 | `src/pad` | Reads reports and turns them into an Xbox 360 controller's |
 | `tools/database.py` | Makes `src/pad/database.inc` from SDL_GameControllerDB |
 

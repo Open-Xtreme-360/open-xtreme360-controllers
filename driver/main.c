@@ -91,6 +91,9 @@ static uint32_t start(HANDLE module)
 		xinput_close();
 		return REFUSED_USB;
 	}
+	driver_link.unlocked = unlock_on();
+	// What was plugged in before this was loaded.
+	usbd_offer_again();
 	return 0;
 }
 
@@ -109,11 +112,15 @@ void plugin_main(HANDLE module)
 			ms = 0;
 			if (current_title)
 				usb_title = current_title();
+			if (works)
+				usbd_tick();
 			driver_link.beats++;
 		}
 		sleep_ms(TICK_MS);
 	}
 	if (works) {
+		if (driver_link.unlocked)
+			unlock_off();
 		while (!usbd_close())
 			sleep_ms(1000);
 		xinput_close();

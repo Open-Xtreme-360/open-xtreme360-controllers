@@ -9,7 +9,7 @@ extern uint32_t trampolines[TRAMPOLINES][TRAMPOLINE_WORDS];
 
 static uint32_t operation(uint32_t instruction) { return instruction >> 26; }
 
-static void write_code(uint32_t *at, uint32_t instruction)
+void write_code(uint32_t *at, uint32_t instruction)
 {
 	*(volatile uint32_t *)at = instruction;
 	__asm__ volatile("dcbst 0, %0; sync; icbi 0, %0; sync; isync" : : "r"(at) : "memory");

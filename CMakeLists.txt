@@ -11,7 +11,7 @@ set(pad src/pad/gip.c src/pad/hid.c src/pad/profile.c)
 
 if(XSDK)
 	# The driver, which stays loaded while games run.
-	add_library(controllers OBJECT driver/detour.c driver/main.c driver/memory.c driver/trampolines.S driver/usb.c driver/usbd.c driver/xinput.c ${pad})
+	add_library(controllers OBJECT driver/detour.c driver/main.c driver/memory.c driver/trampolines.S driver/unlock.c driver/usb.c driver/usbd.c driver/xinput.c ${pad})
 	target_include_directories(controllers PRIVATE src driver)
 	target_compile_options(controllers PRIVATE $<$<COMPILE_LANGUAGE:C>:${warnings}>)
 	xsdk_add_plugin(controllers BASE 0x91480000)

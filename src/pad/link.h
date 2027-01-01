@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-// The first five fields are those of any resident plug-in, as the launcher's docs/plugins.md says.
+// The first seven fields are those of any resident plug-in, as the launcher's docs/plugins.md says.
 #define RESIDENT_MAGIC "xtreme360 plugin" // 16 characters, without the closing zero
 
 enum {
@@ -46,9 +46,14 @@ typedef struct {
 	volatile uint32_t state;
 	volatile uint32_t quit;  // launcher: put everything back and unload
 	volatile uint32_t beats; // one more each second
+	volatile uint32_t hold;  // launcher: about to start another title, so begin nothing that it would get in the way of
+	volatile uint32_t busy;  // in the middle of that, so the title has to wait
 
 	uint32_t version;
 	volatile uint32_t refused;  // where it gave up, if it's unsupported
+	volatile uint32_t unlocked; // controllers in Xbox 360 mode are let in
+	volatile uint32_t parked;   // devices no driver took
+	volatile uint32_t offers;   // times those were offered again
 	volatile uint32_t quiet;    // mapper: the pads to keep from every game and screen while it reads them, a bit each
 	volatile uint32_t profile_changes; // one more once the profiles below are others
 	volatile uint32_t profile_count;

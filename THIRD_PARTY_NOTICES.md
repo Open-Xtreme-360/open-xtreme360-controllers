@@ -4,6 +4,7 @@
 |---|---|---|
 | [Xbox360-Series-Controllers-Native](https://github.com/Jacckii/Xbox360-Series-Controllers-Native) | How the console's USB driver and controller functions work, and the function hooks | GPL-3.0 |
 | [hiddriver360](https://github.com/EinTim23/hiddriver360) | How a HID controller is started, and the Switch Pro's and DualShock 3's reports | GPL-3.0 |
+| [UsbdSecPatch](https://github.com/InvoxiPlayGames/UsbdSecPatch), Copyright (c) 2022 InvoxiPlayGames | The two places that let in a controller without authentication | MIT |
 | [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB) | The buttons of the known models, in `src/pad/database.inc` | Zlib |
 | [xsdk](https://github.com/xenosworks/xsdk) | The console's development kit | MIT |
 
