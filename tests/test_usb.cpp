@@ -162,6 +162,16 @@ void test_generic()
 	CHECK(complete(*device, 1, 0, { 0x80, 0x80, 0x80, 0x80, 0x00, 0 }) && state_of(0).buttons == 1 && driver_link.pads[0].reports == 2);
 	// A report that failed changes nothing and the next is asked for.
 	CHECK(complete(*device, 1, GONE) && state_of(0).buttons == 1 && complete(*device, 1, 0, { 0x80, 0x80, 0x80, 0x80, 0x04, 0 }) && state_of(0).buttons == 2);
+	// What's held, for the mapper, only while it's quiet.
+	const auto moved = [&](const Bytes &report) { return complete(*device, 1, 0, report) ? driver_link.pads[0].moved : ~0u; };
+	CHECK(moved({ 0x80, 0x80, 0x80, 0x80, 0x1F, 0 }) == 0);
+	driver_link.quiet = 1;
+	CHECK(moved({ 0x80, 0x80, 0x80, 0, 0x0F, 0 }) == 0);
+	CHECK(moved({ 0x80, 0x80, 0x80, 0, 0x2F, 0 }) == (FROM_BUTTON << 24 | 1 << 16) && moved({ 0x80, 0x80, 0x80, 0, 0x02, 0 }) == (FROM_HAT << 24 | 2 << 16));
+	CHECK(moved({ 0x80, 0x10, 0x90, 0, 0x0F, 0 }) == (FROM_AXIS_LOWER << 8 | 1) && moved({ 0xF0, 0x80, 0x80, 0, 0x0F, 0 }) == FROM_AXIS_UPPER << 8);
+	CHECK(moved({ 0x80, 0x80, 0x80, 0xFF, 0x4F, 0 }) == (FROM_BUTTON << 24 | 2 << 16 | FROM_AXIS << 8 | 3));
+	driver_link.quiet = 0;
+	CHECK(moved({ 0x80, 0x80, 0x80, 0x80, 0x1F, 0 }) == 0 && driver_link.pads[0].profile.from[PAD_LX][0] == FROM_AXIS);
 	// Its own profile takes over at once.
 	Profile &own = driver_link.profiles[0];
 	const HidLayout none = {};

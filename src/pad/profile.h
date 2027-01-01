@@ -64,6 +64,13 @@ bool profile_apply(const Profile *profile, const HidLayout *layout, const uint8_
 // What moves the sticks away from their middle, applied to any controller's.
 void pad_dead_zones(const Profile *profile, PadState *state);
 
+// What's held, for who maps it: a button or the D-pad, and an axis away from where it was, each as one of a profile's sources.
+// rest is where each axis was, which the first call keeps if it begins with zeros. False if this isn't the buttons' report.
+typedef struct {
+	uint8_t button[2], axis[2];
+} PadMoved;
+bool pad_moved(const HidLayout *layout, const uint8_t *report, uint32_t length, uint32_t rest[HID_AXES], PadMoved *moved);
+
 // Those whose reports aren't what their descriptor says, or that have none of use: Switch Pro and DualShock 3.
 bool pad_special_layout(uint32_t model, HidLayout *layout);
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// What the driver shows of itself, in its own memory, to the launcher and to the mapper. C, as the driver is.
+// What the driver shows of itself, in its own memory, to the launcher, which also maps them. C, as the driver is.
 #pragma once
 #include "pad/profile.h"
 
@@ -19,7 +19,7 @@ enum {
 };
 
 // Raise it with any change below.
-#define DRIVER_VERSION 2u
+#define DRIVER_VERSION 3u
 
 enum {
 	PADS = 4,
@@ -36,6 +36,8 @@ typedef struct {
 	volatile uint32_t user;  // which player it is, from 0; 0xFF for none
 	volatile uint32_t descriptor_bytes;
 	volatile uint32_t reports; // one more with each
+	volatile uint32_t moved;   // while it's quiet, what's held: the four bytes of PadMoved, the first one the most significant
+	Profile profile;           // the one in use
 	uint8_t descriptor[PAD_DESCRIPTOR];
 	uint8_t report[PAD_REPORT];
 } PadShown;
@@ -55,7 +57,7 @@ typedef struct {
 	volatile uint32_t parked;   // devices no driver took
 	volatile uint32_t offers;   // times those were offered again
 	volatile uint32_t restarts; // devices another driver had turned down, and that were started again
-	volatile uint32_t quiet;    // mapper: the pads to keep from every game and screen while it reads them, a bit each
+	volatile uint32_t quiet;    // launcher, to map them: the pads to keep from every game and screen a bit each; cleared when the title changes
 	volatile uint32_t profile_changes; // one more once the profiles below are others
 	volatile uint32_t profile_count;
 	Profile profiles[PROFILES_MAX];

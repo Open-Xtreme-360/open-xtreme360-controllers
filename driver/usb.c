@@ -37,6 +37,7 @@ typedef struct {
 	uint32_t errors;
 	uint32_t reply_bytes;
 	uint32_t profile_changes, title; // those its profile was chosen with
+	uint32_t rest[HID_AXES];         // where its axes were when it was made quiet
 	HidLayout layout;
 	Profile profile;
 	UsbControl control;
@@ -202,6 +203,21 @@ static void choose_profile(Pad *pad)
 		profile_xbox(pad->model, &pad->profile);
 	else
 		(void)profile_known(pad->model, &pad->layout, &pad->profile);
+	driver_link.pads[place_of(pad)].profile = pad->profile;
+}
+
+static void show_moved(Pad *pad, const uint8_t *data, uint32_t bytes)
+{
+	PadShown *const shown = &driver_link.pads[place_of(pad)];
+	if (!(driver_link.quiet >> place_of(pad) & 1)) {
+		for (int i = 0; i < HID_AXES; i++)
+			pad->rest[i] = 0;
+		shown->moved = 0;
+		return;
+	}
+	PadMoved moved;
+	if (pad_moved(&pad->layout, data, bytes, pad->rest, &moved))
+		shown->moved = (uint32_t)moved.button[0] << 24 | (uint32_t)moved.button[1] << 16 | (uint32_t)moved.axis[0] << 8 | moved.axis[1];
 }
 
 static void take_report(Pad *pad, const uint8_t *data)
@@ -222,6 +238,7 @@ static void take_report(Pad *pad, const uint8_t *data)
 	__asm__ volatile("" : : : "memory");
 	shown->reports++;
 	choose_profile(pad);
+	show_moved(pad, data, bytes);
 	const uint32_t next = seen->newest ^ 1;
 	if (!profile_apply(&pad->profile, &pad->layout, data, bytes, &seen->states[next]))
 		return;

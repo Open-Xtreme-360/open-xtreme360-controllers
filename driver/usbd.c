@@ -229,6 +229,9 @@ void usbd_tick(void)
 	// A change of titles resets those ports itself, and both at once can hang the console.
 	const HANDLE now = executable_module ? *executable_module : 0;
 	settled = now == title ? settled + 1 : 0;
+	// Whoever asked for it is gone.
+	if (now != title)
+		driver_link.quiet = 0;
 	title = now;
 	if (!offer_wanted || !reset_unrecognized || !executable_module || settled < TITLE_SETTLED_SECONDS)
 		return;

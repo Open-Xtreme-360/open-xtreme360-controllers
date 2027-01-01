@@ -157,6 +157,45 @@ bool profile_apply(const Profile *profile, const HidLayout *layout, const uint8_
 	return true;
 }
 
+bool pad_moved(const HidLayout *layout, const uint8_t *report, uint32_t length, uint32_t rest[HID_AXES], PadMoved *moved)
+{
+	*moved = (PadMoved){ 0 };
+	uint32_t share;
+	bool any = false;
+	for (uint8_t i = 0; i < HID_BUTTONS; i++) {
+		const uint8_t from[2] = { FROM_BUTTON, i };
+		if (!read_source(from, layout, report, length, &share))
+			continue;
+		any = true;
+		if (share > FULL / 2 && !moved->button[0])
+			moved->button[0] = FROM_BUTTON, moved->button[1] = i;
+	}
+	for (uint8_t way = 1; way <= 8; way = (uint8_t)(way << 1)) {
+		const uint8_t from[2] = { FROM_HAT, way };
+		if (!read_source(from, layout, report, length, &share))
+			continue;
+		any = true;
+		if (share && !moved->button[0])
+			moved->button[0] = FROM_HAT, moved->button[1] = way;
+	}
+	uint32_t farthest = FULL / 8 * 3;
+	for (uint8_t i = 0; any && i < layout->axis_count; i++) {
+		const uint8_t from[2] = { FROM_AXIS, i };
+		if (!read_source(from, layout, report, length, &share))
+			continue;
+		if (!rest[i])
+			rest[i] = share + 1;
+		const uint32_t was = rest[i] - 1, way = share > was ? share - was : was - share;
+		if (way <= farthest)
+			continue;
+		farthest = way;
+		// A trigger rests at one end, and a stick in the middle.
+		moved->axis[0] = was <= FULL / 4 ? FROM_AXIS : was >= FULL / 4 * 3 ? FROM_AXIS_BACK : share > was ? FROM_AXIS_UPPER : FROM_AXIS_LOWER;
+		moved->axis[1] = i;
+	}
+	return any;
+}
+
 static uint32_t root_of(uint32_t square)
 {
 	uint32_t root = 0;
