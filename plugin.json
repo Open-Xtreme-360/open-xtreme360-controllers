@@ -1,0 +1,13 @@
+{
+	"id": "controllers",
+	"version": "@VERSION@",
+	"launcher": "0.0.3",
+	"author": "Xtreme360",
+	"license": "GPL-3.0",
+	"name": { "en": "More controllers", "pt-BR": "Mais controles" },
+	"note": {
+		"en": "Generic USB, PlayStation, Switch Pro and Xbox One controllers, on a cable.",
+		"pt-BR": "Controles USB genéricos, de PlayStation, Switch Pro e Xbox One, no cabo."
+	},
+	"resident": "controllers.xex"
+}

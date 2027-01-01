@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The driver's place among the console's USB drivers. The addresses and rules are for kernel 17559, from Jacckii's
+// Xbox360-Series-Controllers-Native and EinTim23's hiddriver360 (GPL-3.0).
+#include "driver.h"
+
+enum { ORDINAL_INITIALIZE_DPC = 0x6F, ORDINAL_INSERT_QUEUE_DPC = 0x7B };
+
+#define DRIVER_LIST ((Entry *)0x801A8048)
+#define WIRELESS_DRIVER ((const Entry *)0x80172598)
+#define USBD_DPC ((const volatile uint8_t *)0x801721D0)
+#define INTERFACE_DESCRIPTOR ((const uint32_t *)0x800D8500)
+
+typedef struct Entry {
+	struct Entry *next, *previous;
+	uint32_t flags;
+	void (*add)(void *node);
+	void (*remove)(void *node);
+	uint32_t (*match)(const uint8_t *interface, const uint8_t *device, struct Entry *self);
+	void (*after_add)(void *node, uint32_t one, void *context);
+} Entry;
+
+typedef struct Dpc {
+	uint16_t type;
+	uint8_t inserted;
+	uint8_t processor; // plus one
+	void *links[2];
+	void (*routine)(struct Dpc *dpc, void *context, void *one, void *two);
+	void *context, *one, *two;
+} Dpc;
+
+_Static_assert(offsetof(UsbTransfer, buffer) == 20 && offsetof(UsbControl, request_type) == 32 && sizeof(UsbControl) == 40, "as Usbd reads them");
+
+Usbd usbd;
+static void (*initialize_dpc)(Dpc *dpc, void (*routine)(Dpc *, void *, void *, void *), void *context);
+static uint32_t (*insert_dpc)(Dpc *dpc, void *one, void *two);
+static Entry entry;
+static volatile bool linked;
+static Dpc link_dpc, unlink_dpc, give_back_dpc, send_dpc;
+
+static uint32_t match(const uint8_t *interface, const uint8_t *device, Entry *self)
+{
+	(void)self;
+	return usb_match(interface, device);
+}
+
+static void link_entry(Dpc *dpc, void *context, void *one, void *two)
+{
+	(void)dpc, (void)context, (void)one, (void)two;
+	entry.next = DRIVER_LIST->next;
+	entry.previous = DRIVER_LIST;
+	entry.next->previous = &entry;
+	DRIVER_LIST->next = &entry;
+	linked = true;
+}
+
+static void unlink_entry(Dpc *dpc, void *context, void *one, void *two)
+{
+	(void)dpc, (void)context, (void)one, (void)two;
+	entry.previous->next = entry.next;
+	entry.next->previous = entry.previous;
+	linked = false;
+}
+
+static void give_back(Dpc *dpc, void *context, void *one, void *two)
+{
+	(void)dpc, (void)context, (void)one, (void)two;
+	usb_give_back();
+}
+
+static void send_waiting(Dpc *dpc, void *context, void *one, void *two)
+{
+	(void)dpc, (void)context, (void)one, (void)two;
+	usb_send_waiting();
+}
+
+static void prepare(Dpc *dpc, void (*routine)(Dpc *, void *, void *, void *))
+{
+	initialize_dpc(dpc, routine, NULL);
+	dpc->processor = USBD_DPC[3];
+}
+
+void usbd_send_waiting(void) { (void)insert_dpc(&send_dpc, NULL, NULL); }
+
+static bool wait_until_linked_is(bool value)
+{
+	for (int i = 0; i < 100 && linked != value; i++)
+		sleep_ms(10);
+	return linked == value;
+}
+
+bool usbd_open(void)
+{
+	static const struct {
+		uint32_t ordinal;
+		void *place;
+	} CALLS[] = {
+		{ ORDINAL_INITIALIZE_DPC, &initialize_dpc },
+		{ ORDINAL_INSERT_QUEUE_DPC, &insert_dpc },
+		{ 740, &usbd.add_complete },
+		{ 744, &usbd.endpoint_descriptor },
+		{ 746, &usbd.open_default },
+		{ 747, &usbd.open },
+		{ 748, &usbd.queue },
+		{ 749, &usbd.close_default },
+		{ 750, &usbd.close },
+		{ 751, &usbd.remove_complete },
+		{ 758, &usbd.reset },
+		{ 759, &usbd.device_descriptor },
+	};
+	for (uint32_t i = 0; i < sizeof CALLS / sizeof *CALLS; i++) {
+		if (!(*(void **)CALLS[i].place = find_export("xboxkrnl.exe", CALLS[i].ordinal)))
+			return false;
+	}
+	*(const void **)&usbd.interface_descriptor = INTERFACE_DESCRIPTOR;
+	// The code that walks the list, the wireless receiver's entry in it, Usbd's own DPC and the call that has no number.
+	if (*(const uint32_t *)0x800D6184 != 0x3D60801B || *(const uint32_t *)0x800D618C != 0x3BCB8048 || (uint32_t)WIRELESS_DRIVER->add != 0x800F3400
+		|| *(const volatile uint16_t *)USBD_DPC != 0x0013 || INTERFACE_DESCRIPTOR[0] >> 16 != 0x8943 || INTERFACE_DESCRIPTOR[1] >> 16 != 0x3D60
+		|| INTERFACE_DESCRIPTOR[2] >> 16 != 0x396B)
+		return false;
+	entry.flags = WIRELESS_DRIVER->flags;
+	entry.add = usb_add;
+	entry.remove = usb_remove;
+	entry.match = match;
+	prepare(&link_dpc, link_entry);
+	prepare(&unlink_dpc, unlink_entry);
+	prepare(&give_back_dpc, give_back);
+	prepare(&send_dpc, send_waiting);
+	(void)insert_dpc(&link_dpc, NULL, NULL);
+	return wait_until_linked_is(true);
+}
+
+bool usbd_close(void)
+{
+	(void)insert_dpc(&unlink_dpc, NULL, NULL);
+	if (!wait_until_linked_is(false))
+		return false;
+	// The console asks for each to be let go of, and then offers it to the others.
+	(void)insert_dpc(&give_back_dpc, NULL, NULL);
+	for (int i = 0; i < 300 && !usb_is_free(); i++)
+		sleep_ms(10);
+	return usb_is_free();
+}

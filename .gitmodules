@@ -1,0 +1,7 @@
+[submodule "third_party/xsdk"]
+	path = third_party/xsdk
+	url = https://github.com/xenosworks/xsdk.git
+	ignore = dirty
+[submodule "third_party/imgui-xenon"]
+	path = third_party/imgui-xenon
+	url = https://github.com/xenosworks/imgui-xenon.git
